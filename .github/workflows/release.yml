@@ -1,0 +1,33 @@
+name: Release
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:release -- --tag "$GITHUB_REF_NAME"
+      - name: Publish matching release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          dist/marginfolk/main.js
+          dist/marginfolk/manifest.json
+          dist/marginfolk/styles.css
+          "dist/marginfolk-$GITHUB_REF_NAME.zip"
+          dist/SHA256SUMS.txt
+          --verify-tag
+          --title "Marginfolk $GITHUB_REF_NAME — public beta"
+          --notes-file RELEASE-NOTES.md

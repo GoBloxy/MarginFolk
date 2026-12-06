@@ -1,0 +1,17 @@
+node_modules/
+dist/
+/main.js
+test-results/
+test-vault*/
+backups/
+vendor/
+release-source/
+*.zip
+data.json
+together-state/
+.obsidian/
+.env
+.env.*
+*.log
+lint-results.json
+*.base64

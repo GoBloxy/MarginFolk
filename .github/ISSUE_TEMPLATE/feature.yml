@@ -1,0 +1,15 @@
+name: Feature request
+description: Describe a study workflow and the improvement you need.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would help?
+    validations:
+      required: true

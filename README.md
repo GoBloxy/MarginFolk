@@ -1,0 +1,72 @@
+![Marginfolk](assets/logo.png)
+
+# Marginfolk
+
+Read, write in the margins, and study together in Obsidian desktop. Marginfolk combines a PDF reader with handwriting tools and private LAN study rooms for shared Excalidraw drawings, PDFs, chat, and live voice.
+
+**Public beta.** The current native integration tests cover Windows and simulated audio in two fixture vaults. Physical microphones across two computers, macOS, Linux, and a security audit remain to be verified. Community-directory availability depends on Obsidian's review; a GitHub release does not imply directory approval.
+
+## Features
+
+- Original, dark, and warm yellow PDF modes, continuous scrolling, smooth zoom, and selectable PDF text.
+- Pen-pressure support through Pointer Events, highlighter, eraser, text notes, undo/redo, and a temporary laser pointer.
+- Expandable writing space beside individual pages and annotated PDF export.
+- Saved LAN study rooms with shared files, drawing edits, cursors, and persistent chat.
+- Automatic opening of the host's shared drawing or PDF after joining, including drawings stored as Excalidraw `.md` files. Transient editor-loading failures are retried.
+- Live voice with explicit microphone opt-in, mute, speaker controls, volume, and leave/rejoin. Voice is not recorded or transcribed.
+- Invitation replacement to disconnect members and invalidate old invitations.
+
+![PDF reading and room controls](assets/screenshots/reading.png)
+
+## Install
+
+Requires **Obsidian desktop 1.15.1+**. Install and enable the separate [Excalidraw plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin) on both devices for drawings. PDF tools work without it. Node.js is only needed for development.
+
+Until this plugin is accepted into the community directory:
+
+1. Download `marginfolk-2.3.0.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
+2. Close Obsidian. Extract the `marginfolk` folder into `YOUR-VAULT/.obsidian/plugins/` (or your configured vault configuration directory).
+3. Start Obsidian and enable **Marginfolk** under **Settings → Community plugins**. You must allow community plugins in that vault.
+
+The plugin folder must contain `main.js`, `manifest.json`, and `styles.css` directly. Keep `data.json` and `together-state/` when updating an existing installation. Never send those personal files to friends. Release ZIPs contain program files and documentation only.
+
+## Use it
+
+Open a PDF through **Open in Marginfolk**, or use the pen ribbon icon. Choose **Select text** to copy text; choose **Pen** to write. Scanned PDFs require OCR before text can be selected; OCR is not included. The laser fades without becoming a saved annotation. See [PDF controls](PDF-READER.md).
+
+For a study room:
+
+1. Open **Study Together** using its users ribbon icon or the command palette. Select **Share current**, **Share any file**, or **New board**.
+2. Open the reusable invitation section, select the host's LAN address, and privately send the invitation to your friend.
+3. Your friend pastes it into **Add a friend from an invite → Save friend & connect**. The host's selected shared file opens after synchronization. Each person can navigate independently afterward.
+4. Each person clicks **Join voice** and allows microphone access. Use headphones to reduce echo. Closing a drawing or the sidebar keeps the room connected. Disconnecting the room stops capture; reconnecting never automatically restarts the microphone.
+
+The host must stay online. Both devices must be directly reachable over the same LAN; isolated guest Wi-Fi or firewalls can block connections. There is no public internet relay. Directly reachable private VPN addresses may work but are not comprehensively tested. Marginfolk does not change firewall settings.
+
+## Privacy, network use, and limits
+
+Marginfolk is free, requires no accounts, and contains no advertisements, analytics, AI requests, payment service, or auto-updater. PDF reading is local. Rooms use direct TCP connections to invited LAN devices, with WebRTC connections for opted-in audio. No external signaling, STUN, TURN, or cloud voice service is configured. Saved room reconnection can start LAN connections on Obsidian startup; this can be disabled in the sidebar. The microphone stays off until explicitly enabled.
+
+Plugin-owned files remain in the current vault: annotations and exported copies, received files in `Study Together/Shared`, and local settings/history in the plugin's configuration folder. Saved invitation keys, chat, and snapshots are **not encrypted at rest**. Participants see your display name and network address. The separate Excalidraw plugin may use its own external resources under its own settings.
+
+Invitations grant room read/write access. There are no verified accounts, per-file permissions, or read-only guests. Use only with trusted friends. The transport is authenticated and encrypted, but has not had an independent security audit and does not provide forward secrecy for document/chat traffic. See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md) before sharing sensitive content.
+
+Limits: host plus seven friends, 64 shared files, PDFs under 100 MB each with a 256 MB total per room, and bounded message/annotation sizes. Drawings synchronize as Excalidraw scenes; arbitrary Markdown notes and prose outside the drawing scene do not co-edit. Webpage/iframe embeds are excluded from shared scenes.
+
+Received drawings currently use local `.excalidraw` scene files, which Excalidraw opens in compatibility mode. Full Markdown-container features belong to the host's original drawing; the shared scene supports editing and synchronization.
+
+## Migrating from the private PDF Ink Studio build
+
+Marginfolk uses the new plugin ID `marginfolk`. Disable **PDF Ink Studio** before enabling it; the two builds reuse compatible view and room identifiers and should not run together.
+
+With Obsidian closed, copy `data.json` and `together-state/` from the old `pdf-ink-studio` plugin folder into the new `marginfolk` folder if you want to keep private settings, saved invitations, and room snapshots. Keep a backup first. Do not move or delete your PDFs, drawings, annotations, or `Study Together` folder. Existing 2.2 room invitations remain compatible; 2.1 peers need updating. Command hotkeys may need reassignment because the plugin ID changed.
+
+## Troubleshooting and development
+
+- Drawing missing: enable Excalidraw on both devices, then use **Open** beside the shared file. Check the Obsidian notice for the reported failure.
+- No voice: each participant must click **Join voice**. Check microphone permissions, device selection, network isolation, and private-network firewall access. Leave/rejoin voice after changing devices. Use **Enable voice playback** if autoplay is blocked.
+- Friend offline: verify their address, invitation, matching plugin version, and that the host is running. Replaced invitations stop working.
+
+Run `npm ci`, `npm run lint`, `npm test`, `npm run build`, and `npm run check:release`. Build output is `main.js` and `dist/marginfolk/`. [CONTRIBUTING.md](CONTRIBUTING.md) explains native app tests. [SUBMISSION.md](SUBMISSION.md) contains ready-to-use directory listing material; [RELEASING.md](RELEASING.md) describes the release procedure. Feature priorities are in [ROADMAP.md](ROADMAP.md).
+
+MIT licensed. PDF export uses `pdf-lib`; its licenses and bundled dependency notices are retained in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and the built JavaScript. PDF rendering uses Obsidian's provided PDF.js loader. Excalidraw is a separate dependency, not bundled code. Marginfolk is independently maintained by [GoBloxy](https://github.com/GoBloxy) and is not an official Obsidian product.

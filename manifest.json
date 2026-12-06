@@ -1,0 +1,10 @@
+{
+  "id": "marginfolk",
+  "name": "Marginfolk",
+  "version": "2.3.0",
+  "minAppVersion": "1.15.1",
+  "description": "Read and annotate PDFs in dark or yellow mode, share Excalidraw drawings, and study with friends using local rooms, chat, and live voice.",
+  "author": "GoBloxy",
+  "authorUrl": "https://github.com/GoBloxy",
+  "isDesktopOnly": true
+}

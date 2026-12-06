@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a reproducible problem. Never post invitations or private documents.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected and the steps to reproduce. Redact personal data.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS, Obsidian, Marginfolk, and Excalidraw versions
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        [
+          PDF reading or ink,
+          Shared drawing or file opening,
+          Room connection or chat,
+          Voice,
+          Installation or migration,
+          Other,
+        ]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted errors or screenshots
+      description: Do not include room keys, invitation links, personal files, or microphone recordings.
