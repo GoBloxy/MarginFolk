@@ -10,9 +10,9 @@ Read, write in the margins, and study together in Obsidian desktop. Marginfolk c
 
 ## See it in action
 
-[![Watch the 39-second Marginfolk demo: real PDF annotations and a shared study room](assets/launch/poster.jpg)](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch.mp4)
+[![Watch the 39-second Marginfolk demo: real PDF annotations and a shared study room](assets/launch/poster.jpg)](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch-with-music.mp4)
 
-**[Watch or download the launch demo](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch.mp4).** Recorded in real Obsidian desktop windows using original sample documents. Animated titles were made with Rive. The voice demonstration uses test microphones and demo participants; the video has on-screen captions and no audio. [Video details and Rive source](docs/launch/README.md).
+**[Watch or download the launch demo](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch-with-music.mp4).** Recorded in real Obsidian desktop windows using original sample documents. Animated titles were made with Rive, with an original instrumental score added for the launch. The voice demonstration uses test microphones and demo participants. On-screen captions also make the demo readable when muted. [Silent version](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch.mp4) · [Video details and Rive source](docs/launch/README.md).
 
 ## Features
 
