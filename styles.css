@@ -1,9 +1,9 @@
-.pis-root {
+.workspace-leaf-content .view-content.pis-root {
   --pis-accent: #a38cf7;
   --pis-accent-soft: rgba(155, 135, 245, 0.15);
   display: flex;
   flex-direction: row;
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
   background: var(--background-primary);
   outline: none;
@@ -12,8 +12,9 @@
 .pis-root * {
   box-sizing: border-box;
 }
+.workspace-leaf-content .view-content.pis-root[hidden],
 .pis-root [hidden] {
-  display: none !important;
+  display: none;
 }
 .pis-sidebar {
   flex: 0 0 198px;
@@ -267,9 +268,9 @@
 .pis-reader {
   position: relative;
 }
-.pis-laser-overlay {
+.pis-root .pis-reader .pis-laser-overlay {
   position: absolute;
-  pointer-events: none !important;
+  pointer-events: none;
   z-index: 20;
 }
 .pis-root[data-tool="laser"] .pis-scroller,
@@ -474,10 +475,10 @@
   color: #92929d;
   font-size: 13px;
 }
-.pis-root[data-mode="dark"] .pis-paper:has(.pis-placeholder:not([hidden])) {
+.pis-root[data-mode="dark"] .pis-paper {
   background: #111216;
 }
-.pis-text-layer {
+.pis-root .pis-text-layer {
   position: absolute;
   inset: 0;
   overflow: clip;
@@ -488,15 +489,15 @@
   transform-origin: 0 0;
   z-index: 2;
   pointer-events: none;
-  user-select: text !important;
+  user-select: text;
 }
-.pis-text-layer :is(span, br) {
+.pis-root .pis-text-layer :is(span, br) {
   color: transparent;
   position: absolute;
   white-space: pre;
   cursor: text;
   transform-origin: 0 0;
-  user-select: text !important;
+  user-select: text;
 }
 .pis-text-layer span.markedContent {
   top: 0;
@@ -678,8 +679,8 @@
 .pit-status:focus-visible {
   outline: 2px solid var(--interactive-accent);
 }
-.pit-live {
-  color: var(--text-accent) !important;
+.pit-status.pit-live {
+  color: var(--text-accent);
 }
 .pis-root .pit-pdf-together button {
   width: 100%;
@@ -689,10 +690,10 @@
   box-shadow: none;
   border: 1px solid rgba(155, 135, 245, 0.25);
 }
-.pit-cursor {
+.workspace-leaf-content .pit-cursor {
   position: absolute;
   z-index: 30;
-  pointer-events: none !important;
+  pointer-events: none;
   white-space: nowrap;
   background: var(--pit-peer, #a78bfa);
   color: #17151f;
@@ -702,13 +703,13 @@
   transform: translate(0, -2px);
   box-shadow: 0 2px 8px #0003;
 }
-.pit-sidebar {
-  display: flex !important;
+.workspace-leaf-content .view-content.pit-sidebar {
+  display: flex;
   flex-direction: column;
-  padding: 12px !important;
+  padding: 12px;
   gap: 12px;
   min-height: 0;
-  overflow: hidden !important;
+  overflow: hidden;
 }
 .pit-sidebar-controls {
   flex: 0 1 52%;

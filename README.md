@@ -16,7 +16,7 @@ Read, write in the margins, and study together in Obsidian desktop. Marginfolk c
 - Live voice with explicit microphone opt-in, mute, speaker controls, volume, and leave/rejoin. Voice is not recorded or transcribed.
 - Invitation replacement to disconnect members and invalidate old invitations.
 
-![PDF reading and room controls](assets/screenshots/reading.png)
+![PDF reading and room controls](assets/screenshots/01-pdf-yellow.png)
 
 ## Install
 
@@ -24,7 +24,7 @@ Requires **Obsidian desktop 1.15.1+**. Install and enable the separate [Excalidr
 
 Until this plugin is accepted into the community directory:
 
-1. Download `marginfolk-2.3.0.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
+1. Download `marginfolk-2.3.1.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
 2. Close Obsidian. Extract the `marginfolk` folder into `YOUR-VAULT/.obsidian/plugins/` (or your configured vault configuration directory).
 3. Start Obsidian and enable **Marginfolk** under **Settings → Community plugins**. You must allow community plugins in that vault.
 
@@ -43,11 +43,15 @@ For a study room:
 
 The host must stay online. Both devices must be directly reachable over the same LAN; isolated guest Wi-Fi or firewalls can block connections. There is no public internet relay. Directly reachable private VPN addresses may work but are not comprehensively tested. Marginfolk does not change firewall settings.
 
+![Shared drawing, chat, and opted-in voice](assets/screenshots/05-shared-drawing-voice.png)
+
 ## Privacy, network use, and limits
 
 Marginfolk is free, requires no accounts, and contains no advertisements, analytics, AI requests, payment service, or auto-updater. PDF reading is local. Rooms use direct TCP connections to invited LAN devices, with WebRTC connections for opted-in audio. No external signaling, STUN, TURN, or cloud voice service is configured. Saved room reconnection can start LAN connections on Obsidian startup; this can be disabled in the sidebar. The microphone stays off until explicitly enabled.
 
 Plugin-owned files remain in the current vault: annotations and exported copies, received files in `Study Together/Shared`, and local settings/history in the plugin's configuration folder. Saved invitation keys, chat, and snapshots are **not encrypted at rest**. Participants see your display name and network address. The separate Excalidraw plugin may use its own external resources under its own settings.
+
+Room persistence uses Obsidian's vault adapter. LAN interface addresses are inspected locally when you open the invitation section or refresh its choices; they are used to build a reachable invitation, not to identify your OS account. The file chooser lists vault files and shares only documents you select. **Copy reusable invite** writes the invite to the clipboard; the plugin does not read the clipboard. See [review notes](REVIEW-NOTES.md) for explanations of these capabilities.
 
 Invitations grant room read/write access. There are no verified accounts, per-file permissions, or read-only guests. Use only with trusted friends. The transport is authenticated and encrypted, but has not had an independent security audit and does not provide forward secrecy for document/chat traffic. See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md) before sharing sensitive content.
 

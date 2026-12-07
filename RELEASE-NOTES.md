@@ -1,14 +1,14 @@
-# Marginfolk 2.3.0 — public beta
+# Marginfolk 2.3.1 — review improvements
 
-First public release of Marginfolk, previously developed privately as PDF Ink Studio/Together.
+This patch addresses the initial community review findings and adds an upload-ready screenshot pack.
 
-- Local PDF reader with original/dark/yellow modes, continuous scrolling, smooth zoom, selectable text, ink, highlighter, eraser, text notes, per-page writing space, and a fading laser.
-- Saved LAN rooms for shared PDFs, Excalidraw drawings, cursors, chat, and live voice.
-- Automatic opening of the selected shared drawing/PDF after joining, with editor-readiness retries.
-- Microphone opt-in, mute, speaker controls, volume, cleanup on disconnect, and explicit rejoin after reconnect.
-- New Marginfolk branding, searchable settings, public source, privacy/security documentation, and release checks.
+- Saved-room persistence now uses Obsidian's vault adapter, with compatible JSON and interrupted-write recovery. The runtime no longer imports Node's filesystem module.
+- Removed CSS `!important` overrides and `:has`, while verifying native text selection, ink, page notes, and sidebar layout.
+- LAN addresses are inspected only when the user opens or refreshes invitations. File-picker and write-only clipboard behavior is documented in REVIEW-NOTES.md.
+- Release artifacts now receive signed GitHub build-provenance attestations.
+- Added five real 1200 × 800 screenshots: yellow reading, dark reading, page notes, selectable text, and shared drawing/voice/chat.
 
-Requires Obsidian desktop 1.15.1+. Enable the separate Excalidraw plugin on both devices for drawings. Install `marginfolk-2.3.0.zip` manually until the community directory accepts the plugin. The individual JavaScript, manifest, and CSS attachments are also provided for directory installation.
+Requires Obsidian desktop 1.15.1+. Enable the separate Excalidraw plugin on both devices for drawings. Install `marginfolk-2.3.1.zip` manually until the community directory accepts the plugin. The individual JavaScript, manifest, and CSS attachments are also provided for directory installation. ZIP/checksum convenience downloads are intentionally retained; Obsidian downloads only the three plugin files.
 
 Use with trusted friends on a directly reachable LAN. No accounts, cloud relay, telemetry, or recording. Saved invitation keys/history are not encrypted at rest. The protocol has not had an independent security audit. Native Windows fixture-vault tests use simulated audio; real microphones on separate computers and non-Windows platforms remain to be verified.
 

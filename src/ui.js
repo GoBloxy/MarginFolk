@@ -185,30 +185,52 @@ class TogetherSidebar extends ItemView {
         el(invite, "summary", "Add a friend · reusable invite");
         const select = el(invite, "select");
         select.setAttribute("aria-label", "Room connection address");
-        const ips = addresses();
-        if (!ips.length)
-          ips.push({ address: "127.0.0.1", name: "This computer" });
-        for (const ip of ips) {
-          const option = el(select, "option", `${ip.address} · ${ip.name}`);
-          option.value = ip.address;
-        }
-        if (
-          p.settings.togetherAddress &&
-          ips.some((ip) => ip.address === p.settings.togetherAddress)
-        )
-          select.value = p.settings.togetherAddress;
+        const savedAddress = p.settings.togetherAddress;
+        const initial = el(
+          select,
+          "option",
+          savedAddress || "Open this section to find LAN addresses",
+        );
+        initial.value = savedAddress || "";
         const field = el(invite, "textarea", "", "pit-invite");
         field.readOnly = true;
         field.rows = 3;
         field.setAttribute("aria-label", "Reusable friend invite");
         const refresh = () => {
+          if (!select.value) {
+            field.value = "";
+            return;
+          }
           field.value = s.getInvite(select.value);
-          p.settings.togetherAddress = select.value;
-          p.saveSettings();
+          if (p.settings.togetherAddress !== select.value) {
+            p.settings.togetherAddress = select.value;
+            p.saveSettings();
+          }
         };
+        let foundAddresses = false;
+        const findAddresses = () => {
+          // Local adapter names/IPs are inspected only when the user opens invites.
+          const ips = addresses();
+          if (!ips.length)
+            ips.push({ address: "127.0.0.1", name: "This computer only" });
+          select.replaceChildren();
+          for (const ip of ips) {
+            const option = el(select, "option", `${ip.address} · ${ip.name}`);
+            option.value = ip.address;
+          }
+          if (savedAddress && ips.some((ip) => ip.address === savedAddress))
+            select.value = savedAddress;
+          foundAddresses = true;
+          refresh();
+        };
+        invite.addEventListener("toggle", () => {
+          if (invite.open && !foundAddresses) findAddresses();
+        });
+        button(invite, "Refresh LAN addresses", findAddresses);
         select.addEventListener("change", refresh);
         refresh();
         button(invite, "Copy reusable invite", async () => {
+          if (!foundAddresses) findAddresses();
           await root.ownerDocument.defaultView.navigator.clipboard.writeText(
             field.value,
           );

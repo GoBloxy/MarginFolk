@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.1 — review improvements and screenshot pack
+
+- Replace direct Node filesystem persistence with vault-adapter storage, preserving the existing saved-room format and adding interrupted-write recovery.
+- Remove CSS `!important` overrides and `:has`; verify native text selection, notes, ink, and sidebar layout.
+- Inspect LAN addresses only when the invitation UI is opened/refreshed, and document the retained LAN, file-picker, and clipboard capabilities.
+- Generate signed GitHub build attestations for the release assets.
+- Add five real 1200 × 800 application screenshots with original study examples.
+
 ## 2.3.0 — Marginfolk public beta
 
 - Introduce the Marginfolk name, generated logo, public source repository, and release documentation.

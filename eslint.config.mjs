@@ -27,7 +27,7 @@ export default defineConfig([
   },
   // These names exist inside the isolated Obsidian renderer driven by Playwright.
   {
-    files: ["scripts/test-app.mjs"],
+    files: ["scripts/test-app.mjs", "scripts/*.e2e.mjs"],
     languageOptions: {
       globals: {
         app: "readonly",

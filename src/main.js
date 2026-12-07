@@ -7,8 +7,7 @@ const { BoardAdapter, PdfAdapter } = require("./adapters.js");
 const { StateStore } = require("./storage.js");
 const { TogetherSidebar, FilePicker, VIEW } = require("./ui.js");
 const { RoomVoice } = require("./voice.js");
-const crypto = require("node:crypto"),
-  path = require("node:path");
+const crypto = require("node:crypto");
 
 const fail = (error) => {
   console.error("Marginfolk Together:", error?.message);
@@ -89,16 +88,13 @@ module.exports = class PdfInkTogether extends PdfInkBase {
     this.localCreates = new Map();
     this.settings.togetherActor ||= crypto.randomUUID();
     this.settings.togetherFriends ||= [];
-    const base = this.app.vault.adapter?.getBasePath?.();
-    if (base)
-      this.stateStore = new StateStore(
-        path.join(
-          base,
-          this.manifest?.dir ||
-            `${this.app.vault.configDir}/plugins/${this.manifest.id}`,
-          "together-state",
-        ),
-      );
+    const pluginFolder =
+      this.manifest.dir ||
+      `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+    this.stateStore = new StateStore(
+      this.app.vault.adapter,
+      `${pluginFolder}/together-state`,
+    );
     this.registerView(VIEW, (leaf) => new TogetherSidebar(leaf, this));
     this.saveSettings();
     this.addRibbonIcon("users", "Study Together", () => this.openTogether());

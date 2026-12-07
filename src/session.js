@@ -23,7 +23,8 @@ function addresses() {
           (n) =>
             n.family === "IPv4" &&
             !n.internal &&
-            !n.address.startsWith("169.254."),
+            !n.address.startsWith("169.254.") &&
+            transport.isPrivateAddress(n.address),
         )
         .map((n) => ({ name, address: n.address })),
     )

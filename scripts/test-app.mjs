@@ -4,7 +4,12 @@ import { watch } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import assert from "node:assert/strict";
-import { PDFDocument, StandardFonts } from "pdf-lib";
+import {
+  makeStudyPdf,
+  makeStudyBoard,
+  captureBoard,
+  capturePdfExamples,
+} from "./screenshots.e2e.mjs";
 const root = path.resolve("."),
   run = path.join(root, "test-results", `app-${Date.now()}`);
 const obsidian =
@@ -63,6 +68,10 @@ async function prepare(label) {
     JSON.stringify({ alwaysUpdateLinks: true, showReleaseNotes: false }),
   );
   await fs.writeFile(
+    path.join(vault, ".obsidian/appearance.json"),
+    JSON.stringify({ theme: "obsidian" }),
+  );
+  await fs.writeFile(
     path.join(profile, "obsidian.json"),
     JSON.stringify({
       vaults: {
@@ -76,16 +85,7 @@ async function prepare(label) {
     }),
   );
   await fs.copyFile(path.join(appDir, asar), path.join(profile, asar));
-  const pdf = await PDFDocument.create(),
-    font = await pdf.embedFont(StandardFonts.Helvetica);
-  for (let i = 1; i <= 3; i++)
-    pdf.addPage([600, 800]).drawText(`Together selectable PDF page ${i}`, {
-      x: 50,
-      y: 700,
-      size: 22,
-      font,
-    });
-  await fs.writeFile(path.join(vault, "Test.pdf"), await pdf.save());
+  await fs.writeFile(path.join(vault, "Test.pdf"), await makeStudyPdf());
   return { label, vault, profile };
 }
 async function launch(fixtures) {
@@ -224,22 +224,17 @@ try {
     ]),
     h = host.win,
     g = guest.win;
-  await h.evaluate(async () => {
-    const ea = p.excalidraw().ea.getAPI();
-    try {
-      ea.style.fontFamily = 2;
-      ea.addText(50, 50, "Native Markdown study drawing");
-      const fp = await ea.create({
-        filename: "Shared test",
-        foldername: "Excalidraw",
-        silent: true,
-      });
-      window.sharedPath = fp;
-      await p.shareFile(app.vault.getAbstractFileByPath(fp));
-    } finally {
-      ea.destroy();
-    }
-  });
+  await makeStudyBoard(h);
+  const inviteSection = h
+    .locator(".pit-sidebar details")
+    .filter({ hasText: "reusable invite" })
+    .first();
+  await inviteSection.locator("summary").click();
+  await h.waitForFunction(
+    () =>
+      document.querySelector('[aria-label="Room connection address"]')?.value,
+  );
+  await inviteSection.locator("summary").click();
   assert.match(await h.evaluate(() => sharedPath), /\.md$/);
   const invite = await h.evaluate(() => p.session.getInvite("127.0.0.1"));
   await g.evaluate((text) => p.joinSession(text), invite);
@@ -266,22 +261,24 @@ try {
     const a = p.session.adapter,
       e = a.api.getSceneElements().find((e) => e.type === "text");
     a.api.updateScene({
-      elements: [
-        {
-          ...e,
-          text: "Synchronized study drawing",
-          originalText: "Synchronized study drawing",
-          version: e.version + 1,
-          versionNonce: 12345,
-          updated: Date.now(),
-        },
-      ],
+      elements: a.api.getSceneElements().map((element) =>
+        element.id !== e.id
+          ? element
+          : {
+              ...element,
+              text: "Read. Discuss. Remember.",
+              originalText: "Read. Discuss. Remember.",
+              version: e.version + 1,
+              versionNonce: 12345,
+              updated: Date.now(),
+            },
+      ),
     });
   });
   await g.waitForFunction(() =>
     p.session.adapter.api
       .getSceneElements()
-      .some((e) => e.text === "Synchronized study drawing"),
+      .some((e) => e.text === "Read. Discuss. Remember."),
   );
   assert.equal(await g.evaluate(() => !!p.voice.stream), false); // no microphone acquired by room join
   assert.equal(await g.evaluate(() => p.voice.error || ""), "");
@@ -325,17 +322,7 @@ try {
   console.log("Bidirectional WebRTC audio passed");
   await g.setViewportSize({ width: 1200, height: 800 });
   await g.evaluate(() => app.workspace.leftSplit.collapse());
-  // Dismiss Excalidraw's expected raw-file compatibility notice through its UI.
-  for (const notice of await g
-    .locator(".notice")
-    .filter({ hasText: "compatibility mode" })
-    .all()) {
-    if (await notice.isVisible()) {
-      await notice.click();
-      await notice.waitFor({ state: "hidden" });
-    }
-  }
-  await g.screenshot({ path: path.join(run, "drawing-voice.png") });
+  await captureBoard(g, h, run);
   await g.getByRole("button", { name: "Mute microphone", exact: true }).click();
   assert.equal(
     await g.evaluate(() => p.voice.stream.getAudioTracks()[0].enabled),
@@ -411,7 +398,7 @@ try {
   const b = await paper.boundingBox();
   await g.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.25);
   await g.mouse.down();
-  await g.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.32, { steps: 12 });
+  await g.mouse.move(b.x + b.width * 0.5, b.y + b.height * 0.25, { steps: 12 });
   await g.mouse.up();
   await h.waitForFunction(
     () => p.session.adapter.view.store.items(1).length === 1,
@@ -419,16 +406,13 @@ try {
   findings.push(
     "PDF auto-download/open, selectable text layer, reading mode, and synchronized ink work.",
   );
-  for (const notice of await g
-    .locator(".notice")
-    .filter({ hasText: "compatibility mode" })
-    .all()) {
-    if (await notice.isVisible()) {
-      await notice.click();
-      await notice.waitFor({ state: "hidden" });
-    }
-  }
-  await g.screenshot({ path: path.join(run, "guest-pdf-and-room.png") });
+  await capturePdfExamples(g, run);
+  await g.evaluate(async () => {
+    await p.persistSession(p.session);
+    const saved = await p.stateStore.load(p.session.id);
+    if (!saved.documents.length)
+      throw Error("Vault-backed room persistence failed");
+  });
   await h.evaluate(() => p.rotateInvite());
   await g.waitForFunction(() => p.session.status !== "connected");
   const newInvite = await h.evaluate(() => p.session.getInvite("127.0.0.1"));

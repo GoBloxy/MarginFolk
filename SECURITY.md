@@ -1,4 +1,4 @@
-# Security and privacy — Marginfolk 2.3.0
+# Security and privacy — Marginfolk 2.3.1
 
 Report vulnerabilities privately through [GitHub security advisories](https://github.com/GoBloxy/MarginFolk/security/advisories/new). If unavailable, request a private contact in an issue without posting exploit details, invitations, or private documents. Supported public version: 2.3.x. Private prototype versions are superseded by the public release.
 
@@ -20,7 +20,7 @@ This is a desktop beta for trusted friends on a private LAN. It has not had an i
 2. **Secrets and study content are stored locally without plugin-level encryption.** Saved invitations are in the plugin's `data.json`; chat and document snapshots are in `together-state`. Received documents are in `Study Together/Shared`. Your normal backups or sync tools may include these. Protect your device and vault. Never upload these files to a public repository or send your installed plugin directory with its personal data to a friend.
 3. **The TCP protocol has no forward secrecy.** It uses a shared invite secret, not a reviewed end-to-end identity system. If that secret and recorded room traffic are obtained, historical document/chat traffic may be decrypted. Rotate a leaked invite. Everyone who already knows the old invite retains previously downloaded content.
 4. **Only share with people you trust.** A member can send misleading text, harmful links, malformed PDFs/images, large content, or intentional edits. Integrity checks establish byte consistency, not whether a document is safe. Keep Obsidian, Excalidraw, and your OS updated. The original Excalidraw plugin may access its own external resources under its own settings.
-5. **Community plugins have broad desktop privileges.** This plugin uses Node networking, cryptography, and filesystem access. It is not an OS sandbox. Review source and install updates from the publisher you trust.
+5. **Community plugins have broad desktop privileges.** This plugin uses Node networking, cryptography, and local LAN-interface discovery. Runtime file persistence uses Obsidian's vault adapter rather than importing Node's filesystem module. It is not an OS sandbox. Review source and install updates from the publisher you trust.
 6. **LAN access can still be blocked.** Guest Wi-Fi isolation, firewalls, and different subnets can prevent TCP or WebRTC audio. There is no cloud relay or automatic firewall configuration. A private VPN may work when its addresses are directly reachable; it has not been verified across all VPNs or networks.
 
 ## Checks performed

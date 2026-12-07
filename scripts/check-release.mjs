@@ -17,6 +17,11 @@ assert.equal(manifest.author, "GoBloxy");
 assert.ok(
   manifest.description.length <= 250 && manifest.description.endsWith("."),
 );
+const css = await fs.readFile("styles.css", "utf8");
+assert.ok(
+  !css.includes("!important") && !css.includes(":has("),
+  "Avoid the flagged CSS patterns.",
+);
 const tagIndex = process.argv.indexOf("--tag");
 if (tagIndex >= 0)
   assert.equal(
@@ -27,6 +32,10 @@ if (tagIndex >= 0)
 assert.ok((await fs.readFile("LICENSE", "utf8")).startsWith("MIT License"));
 const rootMain = await fs.readFile("main.js"),
   folder = `dist/${manifest.id}`;
+assert.ok(
+  !/require\(["'](?:node:)?fs(?:\/promises)?["']\)/.test(rootMain.toString()),
+  "Runtime bundle must use the vault adapter for storage.",
+);
 assert.deepEqual(await fs.readFile(`${folder}/main.js`), rootMain);
 const builtManifest = JSON.parse(
   await fs.readFile(`${folder}/manifest.json`, "utf8"),
