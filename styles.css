@@ -652,6 +652,15 @@
   color: var(--pit-accent);
   margin-bottom: 10px;
 }
+.pit-connection-error {
+  border-color: var(--background-modifier-border-hover);
+}
+.pit-connection-address {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+}
 .pit-people {
   display: flex;
   flex-wrap: wrap;

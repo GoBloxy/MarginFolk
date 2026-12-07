@@ -7,6 +7,7 @@ const { SharedState } = require("./documents.js");
 const timers = require("node:timers");
 const { copy } = require("./merge.js");
 const { validId } = require("./storage.js");
+const { connectionIssue } = require("./connection.js");
 const cleanName = (value) =>
   String(value || "Study buddy")
     .split("")
@@ -103,6 +104,7 @@ class Session extends EventEmitter {
     return this.documents.get(this.activeId)?.descriptor;
   }
   state(value) {
+    if (this.status === value) return;
     this.status = value;
     this.emit("state", value);
   }
@@ -597,16 +599,26 @@ class Session extends EventEmitter {
     this.id = details.session;
     this.details = details;
     this.state("connecting");
-    try {
-      await this.connect();
-    } catch (_) {
-      this.state("reconnecting");
-      this.reconnectTimer = timers.setTimeout(() => this.reconnect(), 2000);
-    }
+    await this.reconnect();
     return this;
+  }
+  connectionFailed(error, stage = this.connectionStage) {
+    if (this.stopped) return;
+    this.connectionError = connectionIssue(error, stage);
+    this.connectionErrorAttempt = this.connectionAttempts;
+    this.emit("connection");
+  }
+  scheduleReconnect() {
+    timers.clearTimeout(this.reconnectTimer);
+    if (this.stopped) return;
+    this.reconnectTimer = timers.setTimeout(() => this.reconnect(), 3000);
   }
   async connect() {
     if (this.stopped) return;
+    const previous = this.channel;
+    this.channel = null;
+    previous?.destroy();
+    this.connectionStage = "network";
     this.receivedIds = new Set();
     this.joinOpenDone = false;
     this.autoOpening = false;
@@ -621,12 +633,10 @@ class Session extends EventEmitter {
       return;
     }
     this.channel = ch;
+    this.connectionStage = "authentication";
+    this.emit("connection");
     ch.on("fault", (error) => {
-      if (
-        !this.stopped &&
-        !["ECONNRESET", "EPIPE", "ETIMEDOUT"].includes(error.code)
-      )
-        this.emit("fault", error);
+      if (!this.stopped && this.channel === ch) this.connectionFailed(error);
     });
     this.receiveQueue(ch, (m) => this.handle(m, ch));
     ch.on("close", () => {
@@ -634,20 +644,22 @@ class Session extends EventEmitter {
       ++this.autoOpenGeneration;
       this.autoOpening = false;
       timers.clearTimeout(this.handshakeTimer);
+      if (this.connectionErrorAttempt !== this.connectionAttempts)
+        this.connectionFailed(
+          ch.lastError || new Error("The room connection closed."),
+        );
       this.state("reconnecting");
       this.clearPresence();
       this.people = [];
       this.emit("peers", []);
-      timers.clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = timers.setTimeout(() => this.reconnect(), 1500);
+      this.scheduleReconnect();
     });
     timers.clearTimeout(this.handshakeTimer);
     this.handshakeTimer = timers.setTimeout(() => {
       if (!this.stopped && this.status !== "connected") {
-        this.emit(
-          "fault",
+        this.connectionFailed(
           new Error(
-            "The saved connection could not complete its handshake. Both computers need Together 2.2.",
+            "The room could not finish synchronizing. Check the invite and update Marginfolk on both computers.",
           ),
         );
         ch.destroy();
@@ -663,12 +675,25 @@ class Session extends EventEmitter {
   }
   async reconnect() {
     if (this.stopped) return;
-    try {
-      await this.connect();
-    } catch (_) {
-      if (!this.stopped)
-        this.reconnectTimer = timers.setTimeout(() => this.reconnect(), 3000);
-    }
+    if (this.connectionPending) return this.connectionPending;
+    if (this.channel && !this.channel.closed) return;
+    timers.clearTimeout(this.reconnectTimer);
+    this.connectionAttempts = (this.connectionAttempts || 0) + 1;
+    const task = this.connect()
+      .catch((error) => {
+        if (this.stopped) return;
+        this.connectionFailed(this.channel?.lastError || error);
+        this.state("reconnecting");
+        this.channel?.destroy();
+        this.scheduleReconnect();
+      })
+      .finally(() => {
+        if (this.connectionPending === task) this.connectionPending = null;
+        this.emit("connection");
+      });
+    this.connectionPending = task;
+    this.emit("connection");
+    return task;
   }
   async handle(m, ch, peer) {
     if (this.stopped || !m || typeof m !== "object") return;
@@ -681,12 +706,25 @@ class Session extends EventEmitter {
         throw new Error("This is a different saved study room.");
       timers.clearTimeout(this.handshakeTimer);
       ch.authenticated();
+      this.connectionStage = "synchronizing";
+      this.handshakeTimer = timers.setTimeout(() => {
+        if (this.stopped || this.channel !== ch || this.status === "connected")
+          return;
+        this.connectionFailed(
+          new Error("The room stopped responding during synchronization."),
+        );
+        ch.destroy();
+      }, 30000);
+      this.emit("connection");
       this.hostName = cleanName(m.hostName);
       this.mergeChat(m.chat || []);
       this.emit("friend", { ...this.details, name: this.hostName });
       return;
     }
     if (m.type === "synced" && this.role === "guest") {
+      timers.clearTimeout(this.handshakeTimer);
+      this.connectionError = null;
+      this.connectionStage = "connected";
       this.state("connected");
       for (const doc of this.documents.values()) {
         await ch.send(this.wireDocument(doc));

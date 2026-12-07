@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.2 — continuous shared ink and connection diagnostics
+
+- Preserve an active Excalidraw pen/drag gesture while remote edits and the writer's own echoed patches arrive. Reconcile deferred updates after the complete stroke commits.
+- Keep connection failures and the target host/port visible, with retry and switch-to-host controls. Preserve form focus across repeated attempts and avoid overlapping connection attempts.
+- Prevent joining your own saved room's invitation, retain handshake failures, and bound a stalled initial room synchronization.
+- Add real host and guest freehand regression gestures to native testing, including a concurrent remote edit, plus unavailable-host recovery and connection/gesture lifecycle tests.
+
 ## 2.3.1 — review improvements and screenshot pack
 
 - Replace direct Node filesystem persistence with vault-adapter storage, preserving the existing saved-room format and adding interrupted-write recovery.

@@ -1,4 +1,4 @@
-# Obsidian directory submission
+﻿# Obsidian directory submission
 
 Prepared for the public repository **https://github.com/GoBloxy/MarginFolk**. GitHub publication and directory acceptance are separate steps. The owner must sign in, connect GitHub, review the policies, and confirm ongoing maintenance in the Obsidian directory. No acceptance is claimed by this file.
 
@@ -9,7 +9,7 @@ Prepared for the public repository **https://github.com/GoBloxy/MarginFolk**. Gi
 - **Author:** GoBloxy
 - **Repository:** `https://github.com/GoBloxy/MarginFolk`
 - **Author URL:** `https://github.com/GoBloxy`
-- **Version:** `2.3.1`
+- **Version:** `2.3.2`
 - **Minimum app:** `1.15.1`
 - **Desktop only:** yes
 - **Payment type:** Free
@@ -32,12 +32,12 @@ The plugin is free, requires no accounts, and contains no analytics, advertising
 
 ## Submission steps
 
-1. Confirm the default branch contains accurate manifest, README, license, readable source, and tested build instructions. Confirm release `2.3.1` contains individual `main.js`, `manifest.json`, and `styles.css` attachments matching the source.
+1. Confirm the default branch contains accurate manifest, README, license, readable source, and tested build instructions. Confirm release `2.3.2` contains individual `main.js`, `manifest.json`, and `styles.css` attachments matching the source.
 2. Sign into https://community.obsidian.md with your Obsidian account and connect the GitHub account that owns this repository. Under **Plugins**, select **New plugin**, enter the repository URL, and choose the owner.
 3. Review the current developer policies and the maintenance commitment before submitting. Use the listing text and images above for listing details as available in the interface.
 4. Inspect the manifest/release/source/build review results. Fix errors in source and publish an incremented matching release. Warnings and recommendations should be assessed rather than concealed. Use **Review branch** for a preview scan if available.
 5. Only advertise availability in Community plugins after the directory reports the plugin published/installable. Keep security reporting and compatibility information current.
 
-For the 2.3.0 initial review findings, see [REVIEW-NOTES.md](REVIEW-NOTES.md). After publishing 2.3.1, use **Check for new releases** on the existing entry and let its new review finish. Convenience ZIP/checksum assets and required LAN/file-picker/clipboard capabilities are explained there; these informational findings do not imply a malicious plugin.
+For the 2.3.0 initial review findings, see [REVIEW-NOTES.md](REVIEW-NOTES.md). After publishing 2.3.2, use **Check for new releases** on the existing entry and let its new review finish. Convenience ZIP/checksum assets and required LAN/file-picker/clipboard capabilities are explained there; these informational findings do not imply a malicious plugin.
 
 Official references checked 2026-12-06: [submission](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin), [setup and ownership](https://docs.obsidian.md/community-directory/set-up-and-claim), [requirements](https://docs.obsidian.md/community-directory/submission-requirements-for-plugins), [developer policies](https://docs.obsidian.md/community-directory/developer-policies), and [review management](https://docs.obsidian.md/community-directory/manage-entry).

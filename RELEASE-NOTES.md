@@ -1,15 +1,16 @@
-# Marginfolk 2.3.1 — review improvements
+# Marginfolk 2.3.2 — shared ink and connection fixes
 
-This patch addresses the initial community review findings and adds an upload-ready screenshot pack.
+Fixes a shared Excalidraw stroke being cut short when a remote scene update arrives while the pen is still down. Local ink and drag gestures now finish before deferred scene updates are reconciled.
 
-- Saved-room persistence now uses Obsidian's vault adapter, with compatible JSON and interrupted-write recovery. The runtime no longer imports Node's filesystem module.
-- Removed CSS `!important` overrides and `:has`, while verifying native text selection, ink, page notes, and sidebar layout.
-- LAN addresses are inspected only when the user opens or refreshes invitations. File-picker and write-only clipboard behavior is documented in REVIEW-NOTES.md.
-- Release artifacts now receive signed GitHub build-provenance attestations.
-- Added five real 1200 × 800 screenshots: yellow reading, dark reading, page notes, selectable text, and shared drawing/voice/chat.
+- Keep failed-room connection reasons and the target host/port visible, with **Retry connection** and **Host my saved room instead** controls.
+- Avoid overlapping connection attempts and preserve an existing handshake while it completes.
+- Reject a self-invite without closing the user's host room, retain handshake failures, and time out a stalled initial synchronization.
+- Add connection troubleshooting documentation and regression coverage for real drawing gestures.
 
-Requires Obsidian desktop 1.15.1+. Enable the separate Excalidraw plugin on both devices for drawings. Install `marginfolk-2.3.1.zip` manually until the community directory accepts the plugin. The individual JavaScript, manifest, and CSS attachments are also provided for directory installation. ZIP/checksum convenience downloads are intentionally retained; Obsidian downloads only the three plugin files.
+Validation: 26 unit/network/storage/gesture tests, strict official Obsidian lint, and native Windows tests with two Obsidian 1.15.1 vault windows and Excalidraw 2.29.0. Before the fix, the native long guest stroke was truncated to three points; afterward both host and guest gestures retain over 60 points while a concurrent remote edit arrives. Native PDF/ink/notes, auto-open/reconnect, and simulated WebRTC audio checks also pass.
 
-Use with trusted friends on a directly reachable LAN. No accounts, cloud relay, telemetry, or recording. Saved invitation keys/history are not encrypted at rest. The protocol has not had an independent security audit. Native Windows fixture-vault tests use simulated audio; real microphones on separate computers and non-Windows platforms remain to be verified.
+Install from the [community listing](https://community.obsidian.md/plugins/marginfolk) or the clean `marginfolk-2.3.2.zip` attachment. Update both computers and reload the plugin. Program files can be replaced while retaining private `data.json` and `together-state/`; do not share those personal files with friends.
 
-Private-build users: disable PDF Ink Studio before enabling Marginfolk and read the migration instructions in README before copying private settings. Existing 2.2 room protocol/invitations remain compatible; 2.1 peers need updating.
+Requires Obsidian desktop 1.15.1+. Drawings require the separate Excalidraw plugin. Rooms need a directly reachable LAN/private VPN connection; the plugin cannot make a stale address, closed port, isolated Wi-Fi client, or blocked network endpoint reachable. See [connection checks](https://github.com/GoBloxy/MarginFolk/blob/main/CONNECTION-HELP.md).
+
+Voice is opt-in and not recorded. The native audio tests use simulated microphones on one Windows computer. Physical microphones across separate machines, tablet hardware, macOS/Linux execution, and an independent security audit remain to be verified. Saved invitation keys and history are not encrypted at rest. Use rooms with trusted friends.

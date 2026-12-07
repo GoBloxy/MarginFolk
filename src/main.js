@@ -276,6 +276,7 @@ module.exports = class PdfInkTogether extends PdfInkBase {
     this.voice.on("change", () => this.notify("voice"));
     s.on("voice-stop", () => this.voice?.session === s && this.voice.leave());
     s.on("state", () => this.notify());
+    s.on("connection", () => this.notify("connection"));
     s.on("peers", () => {
       this.updateStatus();
       /* Avoid replacing form fields for every pointer packet. */ if (
@@ -604,6 +605,10 @@ module.exports = class PdfInkTogether extends PdfInkBase {
   }
   async joinSession(text) {
     const details = parseInvite(text);
+    if (details.session === this.settings.togetherHost?.id)
+      throw new Error(
+        "This is your own saved room's invite. Keep your room online and send its invite to your friend; paste your friend's invite only when joining their room.",
+      );
     await this.endSession(false);
     let friend = this.settings.togetherFriends.find(
       (f) => f.session === details.session,

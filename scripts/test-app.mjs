@@ -4,6 +4,7 @@ import { watch } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import assert from "node:assert/strict";
+import net from "node:net";
 import {
   makeStudyPdf,
   makeStudyBoard,
@@ -237,6 +238,38 @@ try {
   await inviteSection.locator("summary").click();
   assert.match(await h.evaluate(() => sharedPath), /\.md$/);
   const invite = await h.evaluate(() => p.session.getInvite("127.0.0.1"));
+  const selfInviteMessage = await h.evaluate(async (text) => {
+    try {
+      await p.joinSession(text);
+      return "";
+    } catch (error) {
+      return error.message;
+    }
+  }, invite);
+  assert.match(selfInviteMessage, /your own saved room/);
+  assert.equal(await h.evaluate(() => p.session.status), "hosting");
+  const probe = net.createServer();
+  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const unavailablePort = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  const unavailableInvite = new URL(invite);
+  unavailableInvite.searchParams.set("port", String(unavailablePort));
+  await g.evaluate((text) => p.joinSession(text), unavailableInvite.toString());
+  await g.waitForFunction(
+    () => p.session.connectionError?.code === "ECONNREFUSED",
+  );
+  await g
+    .getByText("The room connection was refused.", { exact: true })
+    .waitFor();
+  await g
+    .getByRole("button", { name: "Host my saved room instead", exact: true })
+    .click();
+  await g.waitForFunction(
+    () => p.session.role === "host" && p.session.status === "hosting",
+  );
+  findings.push(
+    "An unavailable host shows a persistent connection reason and offers switching back to a saved host room.",
+  );
   await g.evaluate((text) => p.joinSession(text), invite);
   await g.waitForFunction(
     () =>
@@ -256,6 +289,87 @@ try {
     "Native Excalidraw Markdown shared by host opens automatically on guest join.",
   );
   console.log("Native Markdown auto-open passed");
+  // Exercise an actual long freehand gesture while network echoes and a remote
+  // title edit arrive. Programmatic updateScene alone cannot catch interrupted ink.
+  for (const [g, h] of [
+    [guest.win, host.win],
+    [host.win, guest.win],
+  ]) {
+    await g.evaluate(() => {
+      app.workspace.leftSplit.collapse();
+      app.workspace.rightSplit.collapse();
+      p.session.adapter.api.setActiveTool({ type: "freedraw" });
+    });
+    const beforeInk = await g.evaluate(() =>
+      p.session.adapter.api
+        .getSceneElements()
+        .filter((e) => e.type === "freedraw")
+        .map((e) => e.id),
+    );
+    const drawingBox = await g.locator(".excalidraw").first().boundingBox();
+    await g.mouse.move(drawingBox.x + 280, drawingBox.y + 450);
+    await g.mouse.down();
+    for (let i = 0; i < 60; i++) {
+      await g.mouse.move(
+        drawingBox.x + 280 + i * 5,
+        drawingBox.y + 450 + Math.sin(i / 8) * 60,
+      );
+      if (i === 25)
+        await h.evaluate(() => {
+          const api = p.session.adapter.api,
+            e = api.getSceneElements().find((e) => e.type === "text");
+          api.updateScene({
+            elements: api.getSceneElements().map((el) =>
+              el.id !== e.id
+                ? el
+                : {
+                    ...el,
+                    text: "A friend is drawing",
+                    originalText: "A friend is drawing",
+                    version: e.version + 1,
+                    versionNonce: 34567,
+                    updated: Date.now(),
+                  },
+            ),
+          });
+        });
+      await new Promise((resolve) => setTimeout(resolve, 35));
+    }
+    await g.mouse.up();
+    await g.waitForFunction(() => !p.session.adapter.gesturePointers?.size);
+    const guestInk = await g.evaluate(
+      (ids) =>
+        p.session.adapter.api
+          .getSceneElements()
+          .filter((e) => e.type === "freedraw" && !ids.includes(e.id))
+          .map((e) => ({ id: e.id, points: e.points.length, width: e.width })),
+      beforeInk,
+    );
+    assert.equal(
+      guestInk.length,
+      1,
+      `One continuous gesture must stay one stroke: ${JSON.stringify(guestInk)}`,
+    );
+    assert.ok(
+      guestInk[0].points >= 45,
+      `Long guest ink was cut short: ${JSON.stringify(guestInk)}`,
+    );
+    await h.waitForFunction(
+      (id) =>
+        p.session.adapter.api
+          .getSceneElements()
+          .some((e) => e.id === id && e.points?.length >= 45),
+      guestInk[0].id,
+    );
+    findings.push(
+      "A real guest freehand stroke remains continuous and reaches the host while a remote title edit arrives.",
+    );
+    console.log(
+      "Continuous freehand passed",
+      await g.evaluate(() => p.session.name),
+      guestInk[0].points,
+    );
+  }
   // Draw a real scene change and check that the receiving editor sees it.
   await h.evaluate(() => {
     const a = p.session.adapter,
@@ -283,6 +397,7 @@ try {
   assert.equal(await g.evaluate(() => !!p.voice.stream), false); // no microphone acquired by room join
   assert.equal(await g.evaluate(() => p.voice.error || ""), "");
   for (const win of [h, g]) {
+    await win.evaluate(() => app.workspace.rightSplit.expand());
     for (let i = 0; i < 4; i++) {
       const close = win.locator(".modal-close-button").last();
       if (await close.isVisible().catch(() => false)) await close.click();

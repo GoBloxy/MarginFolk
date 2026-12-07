@@ -1,9 +1,11 @@
-# Release validation — 2.3.1
+# Release validation — 2.3.2
 
 Recorded 2026-12-07. This describes observed checks, not an independent audit or community-directory approval.
 
 - Official Obsidian recommended ESLint configuration: passed with `--max-warnings 0`.
-- Regression suite: 21 tests passed, including real loopback TCP rooms, authenticated key exchange, bad keys, replay rejection, duplicate actors, bounded queues, PDF integrity, automatic file opening, microphone lifecycle, and vault-adapter persistence/recovery/path validation.
+- Regression suite: 26 tests passed, including real loopback TCP rooms, unavailable-host recovery, overlapping retry prevention, authenticated key exchange, bad keys, replay rejection, duplicate actors, deferred ink/gesture cleanup, bounded queues, PDF integrity, automatic file opening, microphone lifecycle, and vault-adapter persistence/recovery/path validation.
+- Reproduced the reported ink interruption in the native app: a long guest stroke was truncated to three points before the fix. With the fix, real host and guest gestures each retain over 60 points while a remote text edit arrives, and converge on the other peer.
+- Native failure UI: an unavailable TCP port displays a persistent reason and the switch-to-host action returns to the saved local room. Self-invite validation leaves the host room running.
 - Native Windows integration: two isolated vault windows running Obsidian **1.15.1** with Excalidraw **2.29.0**. Verified native Markdown drawing sharing and automatic opening, synchronized edits, WebRTC audio connection and received RTP packets using fake microphones, mute/unmute, leave/rejoin, disconnect cleanup, room reconnection, PDF auto-download/open, text layer, reading mode, shared ink, and invite replacement.
 - The 1200 × 800 screenshots use generated fixture documents and fictional participant names. They contain no private study material or live room invitations. The expected Excalidraw raw-file compatibility notice is dismissed through its normal UI for capture; the compatibility limitation is disclosed in README.
 - The native capture also exercises actual PDF text selection after removing CSS overrides, page-note text and ink, room-state reloading through the vault adapter, and user-triggered LAN-address selection. The runtime bundle is checked for Node filesystem imports and the CSS for the previously flagged patterns.

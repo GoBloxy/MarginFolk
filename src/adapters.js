@@ -57,6 +57,33 @@ class BoardAdapter {
     this.clock = 0;
     this.baseline();
     this.restore = [];
+    this.gesturePointers = new Set();
+    const down = (event) => {
+      if (event.button === 0 && event.target?.tagName === "CANVAS") {
+        this.win.clearTimeout(this.gestureTimer);
+        this.gesturePointers.add(event.pointerId);
+      }
+    };
+    const finish = (event) => {
+      if (event && !this.gesturePointers.delete(event.pointerId)) return;
+      if (!event) this.gesturePointers.clear();
+      if (this.gesturePointers.size) return;
+      // The editor commits its active element in its pointer-up handler. Wait
+      // until that handler completes before applying any full-scene updates.
+      this.win.clearTimeout(this.gestureTimer);
+      this.gestureTimer = this.win.setTimeout(() => this.finishGesture(), 0);
+    };
+    const blur = () => finish();
+    view.contentEl.addEventListener("pointerdown", down, true);
+    this.win.addEventListener("pointerup", finish, true);
+    this.win.addEventListener("pointercancel", finish, true);
+    this.win.addEventListener("blur", blur);
+    this.restore.push(() => {
+      view.contentEl.removeEventListener("pointerdown", down, true);
+      this.win.removeEventListener("pointerup", finish, true);
+      this.win.removeEventListener("pointercancel", finish, true);
+      this.win.removeEventListener("blur", blur);
+    });
     const original = view.onChange;
     const wrapped = (...args) => {
       const result = original?.apply(view, args);
@@ -157,6 +184,20 @@ class BoardAdapter {
     };
   }
   apply(patch) {
+    if (this.closed) return;
+    if (this.gesturePointers.size) {
+      // An echo of our own streamed ink, or a friend's edit, must not replace
+      // Excalidraw's active mutable element in the middle of a pen/drag gesture.
+      const pending = (this.deferredPatch ||= { elements: [], files: {} });
+      pending.elements = mergeElements(pending.elements, patch.elements || []);
+      Object.assign(pending.files, copy(patch.files || {}));
+      if (
+        validRegister(patch.background) &&
+        registerWins(patch.background, pending.background)
+      )
+        pending.background = copy(patch.background);
+      return;
+    }
     this.applying = true;
     try {
       // Preserve local changes which have not reached the next 85 ms tick yet.
@@ -212,6 +253,14 @@ class BoardAdapter {
     this.capture();
     this.applying = previous;
   }
+  finishGesture() {
+    if (this.closed || this.gesturePointers.size) return;
+    // Capture the complete local stroke before reconciling stale echoes.
+    this.capture();
+    const pending = this.deferredPatch;
+    this.deferredPatch = null;
+    if (pending) this.apply(pending);
+  }
   canonical(patch) {
     const ids = new Set((patch.elements || []).map((e) => e.id));
     return {
@@ -253,6 +302,9 @@ class BoardAdapter {
     this.win.clearTimeout(this.timer);
     this.win.clearTimeout(this.saveTimer);
     this.win.clearInterval(this.interval);
+    this.win.clearTimeout(this.gestureTimer);
+    this.gesturePointers.clear();
+    this.deferredPatch = null;
     this.restore.reverse().forEach((fn) => fn());
     this.api.updateScene({ collaborators: new Map(), captureUpdate: "NEVER" });
   }

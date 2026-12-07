@@ -59,7 +59,7 @@ Open the [Marginfolk community listing](https://community.obsidian.md/plugins/ma
 
 For manual installation:
 
-1. Download `marginfolk-2.3.1.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
+1. Download `marginfolk-2.3.2.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
 2. Close Obsidian. Extract the `marginfolk` folder into `YOUR-VAULT/.obsidian/plugins/` (or your configured vault configuration directory).
 3. Start Obsidian and enable **Marginfolk** under **Settings → Community plugins**. You must allow community plugins in that vault.
 
@@ -103,6 +103,8 @@ With Obsidian closed, copy `data.json` and `together-state/` from the old `pdf-i
 - Drawing missing: enable Excalidraw on both devices, then use **Open** beside the shared file. Check the Obsidian notice for the reported failure.
 - No voice: each participant must click **Join voice**. Check microphone permissions, device selection, network isolation, and private-network firewall access. Leave/rejoin voice after changing devices. Use **Enable voice playback** if autoplay is blocked.
 - Friend offline: verify their address, invitation, matching plugin version, and that the host is running. Replaced invitations stop working.
+- Room stays disconnected: the sidebar now keeps the last failure and the target address/port visible. Use **Retry connection** after checking a fresh invite. One person hosts; if both people are waiting to reconnect, one can choose **Host my saved room instead**. See [connection checks](CONNECTION-HELP.md).
+- Shared ink stops after a few points: update both computers to **2.3.2+**. Incoming drawing snapshots are now deferred during a local pen/drag gesture so they cannot interrupt the active stroke.
 
 Run `npm ci`, `npm run lint`, `npm test`, `npm run build`, and `npm run check:release`. Build output is `main.js` and `dist/marginfolk/`. [CONTRIBUTING.md](CONTRIBUTING.md) explains native app tests. [SUBMISSION.md](SUBMISSION.md) contains ready-to-use directory listing material; [RELEASING.md](RELEASING.md) describes the release procedure. Feature priorities are in [ROADMAP.md](ROADMAP.md).
 

@@ -55,6 +55,7 @@ for (const file of [
   "LICENSE",
   "THIRD-PARTY-NOTICES.txt",
   "PDF-READER.md",
+  "CONNECTION-HELP.md",
 ]) {
   await fs.copyFile(file, `${out}/${file}`);
 }

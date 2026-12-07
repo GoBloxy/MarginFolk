@@ -101,6 +101,10 @@ class TogetherSidebar extends ItemView {
         this.renderVoice();
         return;
       }
+      if (part === "connection") {
+        this.renderConnection();
+        return;
+      }
       if (part !== "chat") this.renderControls();
       this.renderChat();
     };
@@ -121,6 +125,7 @@ class TogetherSidebar extends ItemView {
       s = p.session;
     root.replaceChildren();
     this.voicePanel = null;
+    this.connectionPanel = null;
     el(root, "h2", "Study Together");
     const name = el(root, "input");
     name.type = "text";
@@ -130,15 +135,8 @@ class TogetherSidebar extends ItemView {
     name.setAttribute("aria-label", "Your display name");
     name.addEventListener("change", () => p.setName(name.value));
     if (s && !s.stopped) {
-      const status =
-        s.role === "host"
-          ? s.peers.size
-            ? "Friends connected"
-            : "Your saved room is online"
-          : s.status === "connected"
-            ? `Connected to ${s.hostName || "your friend"}`
-            : "Waiting for your friend · reconnecting";
-      el(root, "p", status, "pit-session-state");
+      this.connectionPanel = el(root, "section", "", "pit-connection");
+      this.renderConnection();
       const people = s.role === "host" ? s.presenceList() : s.people || [];
       const row = el(root, "div", "", "pit-people");
       for (const person of people) {
@@ -316,6 +314,53 @@ class TogetherSidebar extends ItemView {
     check.addEventListener("change", () => {
       p.settings.togetherAutoResume = check.checked;
       p.saveSettings();
+    });
+  }
+  renderConnection() {
+    const root = this.connectionPanel,
+      p = this.plugin,
+      s = p.session;
+    if (!root || !s || s.stopped) return;
+    root.replaceChildren();
+    const status =
+      s.role === "host"
+        ? s.peers.size
+          ? "Friends connected"
+          : "Your saved room is online"
+        : s.status === "connected"
+          ? `Connected to ${s.hostName || "your friend"}`
+          : s.connectionError
+            ? "Room not connected · retrying automatically"
+            : "Connecting to your friend's room…";
+    el(root, "p", status, "pit-session-state");
+    if (s.role !== "guest" || s.status === "connected") return;
+    const card = el(root, "div", "", "pit-card pit-connection-error");
+    card.setAttribute("role", "status");
+    el(
+      card,
+      "strong",
+      s.connectionError?.message || "Opening the room connection…",
+    );
+    el(
+      card,
+      "small",
+      `Room address: ${s.details.host}:${s.details.port}`,
+      "pit-connection-address",
+    );
+    if (s.connectionError) el(card, "p", s.connectionError.hint, "pit-muted");
+    el(
+      card,
+      "p",
+      "One person hosts; the other joins. If both computers say reconnecting, one person needs to open their saved room.",
+      "pit-muted",
+    );
+    const actions = el(card, "div", "", "pit-actions"),
+      retry = button(actions, "Retry connection", () => s.reconnect(), true);
+    retry.disabled =
+      !!s.connectionPending || !!(s.channel && !s.channel.closed);
+    button(actions, "Host my saved room instead", async () => {
+      await p.endSession(false);
+      await p.ensureRoom();
     });
   }
   renderChat() {

@@ -112,7 +112,7 @@ class SecureChannel extends EventEmitter {
             limit = this.receiveKey ? MAX_FRAME : 2048;
           if (length < 1 || length > limit)
             throw new Error(
-              "Invalid packet size or incompatible plugin version. Both computers need Together 2.2.",
+              "Invalid packet size or incompatible plugin version. Update Marginfolk on both computers.",
             );
           if (this.buffer.length < length + 4) break;
           const body = this.buffer.subarray(4, length + 4);
@@ -127,23 +127,31 @@ class SecureChannel extends EventEmitter {
           }
         }
       } catch (error) {
+        this.lastError = error;
         this.emit("fault", error);
         this.destroy();
       }
     });
-    socket.on("error", (error) => this.emit("fault", error));
+    socket.on("error", (error) => {
+      this.lastError = error;
+      this.emit("fault", error);
+    });
     socket.on("close", () => {
       timers.clearTimeout(this.authTimer);
       this.closed = true;
       this.buffer = Buffer.alloc(0);
       this.rejectReady(
-        new Error(
-          "Room connection closed. Check the invite and that both computers use Together 2.2.",
-        ),
+        this.lastError ||
+          new Error(
+            "Room connection closed. Check the invite and plugin versions.",
+          ),
       );
       this.emit("close");
     });
-    this.authTimer = timers.setTimeout(() => this.destroy(), 12000);
+    this.authTimer = timers.setTimeout(() => {
+      this.lastError = new Error("The room handshake timed out.");
+      this.destroy();
+    }, 12000);
     this.authTimer.unref?.();
     if (server) {
       this.serverNonce = token();
@@ -159,7 +167,7 @@ class SecureChannel extends EventEmitter {
   }
   handshake(m) {
     if (m.version !== VERSION)
-      throw new Error("Both computers need Together 2.2 to connect.");
+      throw new Error("Update Marginfolk on both computers to connect.");
     if (!this.server && !this.serverNonce && m.type === "challenge") {
       keyBytes(m.nonce);
       this.serverNonce = m.nonce;
@@ -273,9 +281,10 @@ class SecureChannel extends EventEmitter {
     timers.clearTimeout(this.authTimer);
     this.closed = true;
     this.rejectReady(
-      new Error(
-        "Room connection closed. Check the invite and plugin versions.",
-      ),
+      this.lastError ||
+        new Error(
+          "Room connection closed. Check the invite and plugin versions.",
+        ),
     );
     this.key?.fill(0);
     this.sendKey?.fill(0);
@@ -355,8 +364,11 @@ async function dial(host, port, key) {
       const timer = timers.setTimeout(() => {
         socket.destroy();
         reject(
-          new Error(
-            "Cannot reach your friend. Check Wi-Fi, the invite address, and the private-network firewall.",
+          Object.assign(
+            new Error(
+              "Cannot reach your friend's room. Check its address, port, and network access.",
+            ),
+            { code: "ETIMEDOUT" },
           ),
         );
       }, 6500);

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { once } from "node:events";
+import net from "node:net";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url),
   { Session, hash } = require("../src/session.js"),
@@ -60,6 +61,79 @@ async function room(t, guestOptions = {}) {
     },
   };
 }
+test("failed room joins retain the connection reason and recover when the host returns", async (t) => {
+  const probe = net.createServer();
+  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  const id = crypto.randomUUID(),
+    key = T.token(),
+    guest = new Session(),
+    host = new Session({ identity: { id, key, port } });
+  t.after(async () => {
+    await guest.stop();
+    await host.stop();
+  });
+  await guest.join({ host: "127.0.0.1", port, key, session: id });
+  assert.equal(guest.status, "reconnecting");
+  assert.equal(guest.connectionError.code, "ECONNREFUSED");
+  assert.match(guest.connectionError.hint, /fresh invite/);
+  await host.host();
+  await guest.reconnect();
+  await wait(() => guest.status === "connected");
+  assert.equal(guest.connectionError, null);
+});
+test("repeated retries share one in-flight connection and stopping prevents later retries", async (t) => {
+  const sockets = [],
+    server = net.createServer((socket) => sockets.push(socket));
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const guest = new Session();
+  t.after(async () => {
+    await guest.stop();
+    for (const socket of sockets) socket.destroy();
+    await new Promise((resolve) => server.close(resolve));
+  });
+  const joining = guest.join({
+    host: "127.0.0.1",
+    port: server.address().port,
+    key: T.token(),
+    session: crypto.randomUUID(),
+  });
+  await wait(() => sockets.length === 1 && guest.channel);
+  const retry1 = guest.reconnect(),
+    retry2 = guest.reconnect();
+  assert.equal(guest.connectionAttempts, 1);
+  await guest.stop();
+  await Promise.all([joining, retry1, retry2]);
+  assert.equal(guest.status, "stopped");
+  assert.equal(sockets.length, 1);
+  assert.equal(guest.connectionPending, null);
+});
+test("manual retries do not replace an authenticated socket still waiting for the room welcome", async (t) => {
+  const key = T.token(),
+    listener = await T.listen(key),
+    guest = new Session();
+  let accepted = 0;
+  listener.server.on("channel", (ch) => {
+    accepted++;
+    ch.on("fault", () => {});
+    ch.on("message", () => ch.authenticated());
+  });
+  t.after(async () => {
+    await guest.stop();
+    await listener.close();
+  });
+  await guest.join({
+    host: "127.0.0.1",
+    port: listener.port,
+    key,
+    session: crypto.randomUUID(),
+  });
+  await guest.reconnect();
+  await guest.reconnect();
+  assert.equal(accepted, 1);
+  assert.equal(guest.connectionAttempts, 1);
+});
 test("joining automatically opens the host active drawing, retries readiness, and does not reopen on edits", async (t) => {
   let attempts = 0;
   const { host, guest, join } = await room(t, {
