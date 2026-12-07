@@ -4,7 +4,15 @@
 
 Read, write in the margins, and study together in Obsidian desktop. Marginfolk combines a PDF reader with handwriting tools and private LAN study rooms for shared Excalidraw drawings, PDFs, chat, and live voice.
 
-**Public beta.** The current native integration tests cover Windows and simulated audio in two fixture vaults. Physical microphones across two computers, macOS, Linux, and a security audit remain to be verified. Community-directory availability depends on Obsidian's review; a GitHub release does not imply directory approval.
+[**Add to Obsidian**](https://community.obsidian.md/plugins/marginfolk) · [Download a release](https://github.com/GoBloxy/MarginFolk/releases/latest) · [Report a problem](https://github.com/GoBloxy/MarginFolk/issues) · [Feature roadmap](ROADMAP.md)
+
+**Public beta.** The current native integration tests cover Windows and simulated audio in two fixture vaults. Physical microphones across two computers, macOS, Linux, and a security audit remain to be verified. The community listing links to installation; it does not represent an independent security audit.
+
+## See it in action
+
+[![Watch the 39-second Marginfolk demo: real PDF annotations and a shared study room](assets/launch/poster.jpg)](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch.mp4)
+
+**[Watch or download the launch demo](https://github.com/GoBloxy/MarginFolk/raw/refs/heads/main/docs/launch/marginfolk-launch.mp4).** Recorded in real Obsidian desktop windows using original sample documents. Animated titles were made with Rive. The voice demonstration uses test microphones and demo participants; the video has on-screen captions and no audio. [Video details and Rive source](docs/launch/README.md).
 
 ## Features
 
@@ -16,13 +24,40 @@ Read, write in the margins, and study together in Obsidian desktop. Marginfolk c
 - Live voice with explicit microphone opt-in, mute, speaker controls, volume, and leave/rejoin. Voice is not recorded or transcribed.
 - Invitation replacement to disconnect members and invalidate old invitations.
 
-![PDF reading and room controls](assets/screenshots/01-pdf-yellow.png)
+## Screenshots
+
+Warm yellow reading with the ink tools and study room visible:
+
+![Warm yellow PDF with highlighter and study room controls](assets/screenshots/01-pdf-yellow.png)
+
+<details>
+<summary>Dark reading, page notes, selectable text, and a shared drawing</summary>
+
+Dark PDF reading:
+
+![Dark PDF reading mode](assets/screenshots/02-pdf-dark.png)
+
+Writing space beside a specific PDF page:
+
+![Expanded page notes with typed text and ink](assets/screenshots/03-page-notes.png)
+
+Native PDF text selection:
+
+![A selected PDF passage in Select text mode](assets/screenshots/04-selectable-text.png)
+
+Shared Excalidraw, chat, and opted-in voice with demo participants:
+
+![Shared drawing with room chat and voice controls](assets/screenshots/05-shared-drawing-voice.png)
+
+</details>
 
 ## Install
 
 Requires **Obsidian desktop 1.15.1+**. Install and enable the separate [Excalidraw plugin](https://github.com/zsviczian/obsidian-excalidraw-plugin) on both devices for drawings. PDF tools work without it. Node.js is only needed for development.
 
-Until this plugin is accepted into the community directory:
+Open the [Marginfolk community listing](https://community.obsidian.md/plugins/marginfolk) and choose **Add to Obsidian**, then install and enable the plugin. You can also search for **Marginfolk** in Obsidian's community plugins browser.
+
+For manual installation:
 
 1. Download `marginfolk-2.3.1.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
 2. Close Obsidian. Extract the `marginfolk` folder into `YOUR-VAULT/.obsidian/plugins/` (or your configured vault configuration directory).
@@ -42,8 +77,6 @@ For a study room:
 4. Each person clicks **Join voice** and allows microphone access. Use headphones to reduce echo. Closing a drawing or the sidebar keeps the room connected. Disconnecting the room stops capture; reconnecting never automatically restarts the microphone.
 
 The host must stay online. Both devices must be directly reachable over the same LAN; isolated guest Wi-Fi or firewalls can block connections. There is no public internet relay. Directly reachable private VPN addresses may work but are not comprehensively tested. Marginfolk does not change firewall settings.
-
-![Shared drawing, chat, and opted-in voice](assets/screenshots/05-shared-drawing-voice.png)
 
 ## Privacy, network use, and limits
 
@@ -74,3 +107,5 @@ With Obsidian closed, copy `data.json` and `together-state/` from the old `pdf-i
 Run `npm ci`, `npm run lint`, `npm test`, `npm run build`, and `npm run check:release`. Build output is `main.js` and `dist/marginfolk/`. [CONTRIBUTING.md](CONTRIBUTING.md) explains native app tests. [SUBMISSION.md](SUBMISSION.md) contains ready-to-use directory listing material; [RELEASING.md](RELEASING.md) describes the release procedure. Feature priorities are in [ROADMAP.md](ROADMAP.md).
 
 MIT licensed. PDF export uses `pdf-lib`; its licenses and bundled dependency notices are retained in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and the built JavaScript. PDF rendering uses Obsidian's provided PDF.js loader. Excalidraw is a separate dependency, not bundled code. Marginfolk is independently maintained by [GoBloxy](https://github.com/GoBloxy) and is not an official Obsidian product.
+
+If Marginfolk helps your study sessions, a GitHub star helps other people discover it. Bug reports, feature suggestions, and contributions are welcome.

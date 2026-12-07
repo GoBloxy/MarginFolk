@@ -1,0 +1,44 @@
+1
+00:00:00,000 --> 00:00:02,601
+Marginfolk
+Your PDF. Room for thought. Ink, page notes and study rooms in Obsidian.
+
+2
+00:00:02,602 --> 00:00:07,671
+Make the page comfortable.
+Original, dark and warm yellow PDF modes
+
+3
+00:00:07,672 --> 00:00:12,229
+Mark the idea.
+Real pen and highlighter tools inside Obsidian
+
+4
+00:00:12,230 --> 00:00:15,356
+Keep the text selectable.
+Switch to Select text to copy a passage
+
+5
+00:00:15,357 --> 00:00:20,480
+Give your thoughts more room.
+An expandable writing area beside each PDF page
+
+6
+00:00:20,481 --> 00:00:26,115
+Point. Zoom. Keep reading.
+A fading laser pointer and continuous PDF navigation
+
+7
+00:00:26,116 --> 00:00:29,460
+Open the same page together.
+Joining a LAN room automatically opens its shared drawing
+
+8
+00:00:29,461 --> 00:00:34,335
+Talk while you study.
+Opt-in LAN voice · Demo participants and test microphones
+
+9
+00:00:34,336 --> 00:00:38,766
+Read. Mark. Think together.
+Free, open source desktop beta. community.obsidian.md/plugins/marginfolk

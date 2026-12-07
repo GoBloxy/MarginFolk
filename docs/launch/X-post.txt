@@ -1,0 +1,9 @@
+I built Marginfolk for studying inside Obsidian.
+
+Dark/yellow PDFs, ink, extra page notes, and LAN rooms with shared Excalidraw, chat + opt-in voice.
+
+Free & open source. Desktop beta.
+
+Try it: https://community.obsidian.md/plugins/marginfolk
+
+Feedback & stars welcome! #Obsidian
