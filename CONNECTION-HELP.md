@@ -20,6 +20,14 @@ If it is listening but the other computer's connection times out, check the curr
 
 To identify common Linux firewall tools, inspect `sudo ufw status` and `firewall-cmd --state`; a command may not be installed. Configure only the tool actually in use, for the current room port and trusted friend's address. The plugin does not modify firewalls or router configuration. The [Ubuntu UFW guide](https://ubuntu.com/server/docs/how-to/security/firewalls/) and [firewalld documentation](https://firewalld.org/documentation/man-pages/firewall-cmd.html) describe host-specific rules and active zones.
 
+If UFW is active, `sudo ufw status verbose` shows its defaults and allowed ports. An allowance for another port does not open the room's port. After confirming a listener exists, an example host rule is below; replace both the sample guest IP and port with the actual values:
+
+```sh
+sudo ufw allow proto tcp from 192.168.1.20 to any port 39927
+```
+
+An empty `ss` result and a missing firewall allowance are separate issues. First open the correct room and obtain its current port, then check the relevant network rule. If this host remains unreachable, try keeping the saved room online on the other computer and join its fresh invitation instead.
+
 ## Other failures
 
 - **Connection refused:** the address answered without accepting the port, or an explicit network rule rejected it. Confirm the online host's current port/invite.

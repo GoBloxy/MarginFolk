@@ -65,18 +65,45 @@ For manual installation:
 
 The plugin folder must contain `main.js`, `manifest.json`, and `styles.css` directly. Keep `data.json` and `together-state/` when updating an existing installation. Never send those personal files to friends. Release ZIPs contain program files and documentation only.
 
+**Update both computers to 2.3.2 or later before testing shared handwriting.** After a manual update, disable Marginfolk in Community plugins, wait a couple of seconds, and enable it again. Update the separate Excalidraw plugin on both computers too. Disable the older private PDF Ink Studio plugin if it is still installed.
+
 ## Use it
 
 Open a PDF through **Open in Marginfolk**, or use the pen ribbon icon. Choose **Select text** to copy text; choose **Pen** to write. Scanned PDFs require OCR before text can be selected; OCR is not included. The laser fades without becoming a saved annotation. See [PDF controls](PDF-READER.md).
 
 For a study room:
 
-1. Open **Study Together** using its users ribbon icon or the command palette. Select **Share current**, **Share any file**, or **New board**.
-2. Open the reusable invitation section, select the host's LAN address, and privately send the invitation to your friend.
-3. Your friend pastes it into **Add a friend from an invite → Save friend & connect**. The host's selected shared file opens after synchronization. Each person can navigate independently afterward.
+1. Choose one person to host. On their computer, open **Study Together** and their saved room. It should say **Your saved room is online**. If they are currently joining another room, disconnect first; after a failed join, **Host my saved room instead** also returns to hosting. Only the guest joins an invitation.
+2. On the host, select **Share current**, **Share any file**, or **New board**. Open **Add a friend · reusable invite**, use **Refresh LAN addresses**, and select the host's current Wi-Fi/LAN address. Copy that fresh invite and send it privately to your friend.
+3. The guest pastes it into **Add a friend from an invite → Save friend & connect**. The host's selected shared file opens after synchronization. Each person can navigate independently afterward. Do not have both people join each other's invitations: that can leave both waiting for a host. You cannot join your own room's invite.
 4. Each person clicks **Join voice** and allows microphone access. Use headphones to reduce echo. Closing a drawing or the sidebar keeps the room connected. Disconnecting the room stops capture; reconnecting never automatically restarts the microphone.
 
 The host must stay online. Both devices must be directly reachable over the same LAN; isolated guest Wi-Fi or firewalls can block connections. There is no public internet relay. Directly reachable private VPN addresses may work but are not comprehensively tested. Marginfolk does not change firewall settings.
+
+### If a room keeps reconnecting
+
+Read the connection message and **Room address** in the sidebar. The address and port must match the host's freshly copied invite. Wi-Fi addresses can change, and an old port may no longer have a room listening on it. The same Wi-Fi name does not guarantee that router client/AP isolation permits devices to communicate.
+
+On a Linux host, check the actual listening port and firewall status. **39927 below is only an example: replace it with the port in the fresh invite.**
+
+```sh
+ss -ltnp 'sport = :39927'
+sudo ufw status verbose
+```
+
+The first command should show a listener on the LAN address or `0.0.0.0`. If it prints only the headings, nothing is listening on that port: open the correct host room and copy its current invite before changing firewall rules.
+
+If the listener exists and UFW is blocking it, allow that room's TCP port from the trusted guest's address. **Replace both the sample guest address and sample room port with your actual values.**
+
+```sh
+sudo ufw allow proto tcp from 192.168.1.20 to any port 39927
+```
+
+A list of allowed ports applies to those listed ports; it does not open every room port. Use the firewall tool actually installed on the host; some distributions use firewalld instead of UFW. See the [Ubuntu UFW guide](https://ubuntu.com/server/docs/how-to/security/firewalls/) and [detailed connection checks](CONNECTION-HELP.md). Once the endpoint is reachable, choose **Retry connection** or let automatic reconnection run. You can also switch which computer hosts and share that computer's fresh invite.
+
+### If shared pen strokes stop or get cut short
+
+Update and reload Marginfolk on **both computers**. Version **2.3.2** fixes incoming Excalidraw scene updates interrupting a local pen/drag gesture. Updates are reconciled after the complete local stroke finishes. This fixes the shared-ink interruption; it does not bypass an unreachable host or a blocked port.
 
 ## Privacy, network use, and limits
 
