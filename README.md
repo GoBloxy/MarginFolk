@@ -59,7 +59,7 @@ Open the [Marginfolk community listing](https://community.obsidian.md/plugins/ma
 
 For manual installation:
 
-1. Download `marginfolk-2.3.2.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
+1. Download `marginfolk-2.3.3.zip` from [Releases](https://github.com/GoBloxy/MarginFolk/releases).
 2. Close Obsidian. Extract the `marginfolk` folder into `YOUR-VAULT/.obsidian/plugins/` (or your configured vault configuration directory).
 3. Start Obsidian and enable **Marginfolk** under **Settings → Community plugins**. You must allow community plugins in that vault.
 
@@ -105,6 +105,14 @@ A list of allowed ports applies to those listed ports; it does not open every ro
 
 Update and reload Marginfolk on **both computers**. Version **2.3.2** fixes incoming Excalidraw scene updates interrupting a local pen/drag gesture. Updates are reconciled after the complete local stroke finishes. This fixes the shared-ink interruption; it does not bypass an unreachable host or a blocked port.
 
+## Reports, suggestions, and support
+
+Open **Help & feedback** in the PDF reader or Study Together sidebar, use Marginfolk's settings, or search the command palette for **Report a bug**, **Suggest a feature**, or **Star on GitHub**.
+
+- Bugs and feature requests use GitHub **issues**, with separate forms. Reports prefill only the public Marginfolk version; you review the details and submit them yourself. No files, invitations, chat, logs, or recordings are attached automatically. GitHub reports are public, so redact private information.
+- Code changes use **pull requests**, ideally linked to the relevant issue and backed by regression checks. Contributors can use the included PR template.
+- **Star on GitHub** opens the repository, where you can leave a star yourself. There is no in-app rating collector or automatic review prompt.
+
 ## Privacy, network use, and limits
 
 Marginfolk is free, requires no accounts, and contains no advertisements, analytics, AI requests, payment service, or auto-updater. PDF reading is local. Rooms use direct TCP connections to invited LAN devices, with WebRTC connections for opted-in audio. No external signaling, STUN, TURN, or cloud voice service is configured. Saved room reconnection can start LAN connections on Obsidian startup; this can be disabled in the sidebar. The microphone stays off until explicitly enabled.
@@ -128,6 +136,7 @@ With Obsidian closed, copy `data.json` and `together-state/` from the old `pdf-i
 ## Troubleshooting and development
 
 - Drawing missing: enable Excalidraw on both devices, then use **Open** beside the shared file. Check the Obsidian notice for the reported failure.
+- PDF selection covers the letters: update to **2.3.3+**. Selection now uses a translucent tint while keeping the original PDF text readable under theme selection styles. Selecting/copying does not save an annotation; use **Highlighter** for a saved highlight.
 - No voice: each participant must click **Join voice**. Check microphone permissions, device selection, network isolation, and private-network firewall access. Leave/rejoin voice after changing devices. Use **Enable voice playback** if autoplay is blocked.
 - Friend offline: verify their address, invitation, matching plugin version, and that the host is running. Replaced invitations stop working.
 - Room stays disconnected: the sidebar now keeps the last failure and the target address/port visible. Use **Retry connection** after checking a fresh invite. One person hosts; if both people are waiting to reconnect, one can choose **Host my saved room instead**. See [connection checks](CONNECTION-HELP.md).

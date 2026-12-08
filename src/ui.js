@@ -2,6 +2,7 @@
 const { ItemView, FuzzySuggestModal } = require("obsidian");
 const { addresses } = require("./session.js");
 const { colorFor } = require("./adapters.js");
+const { appendFeedback } = require("./feedback.js");
 const VIEW = "pdf-ink-together-sidebar";
 function el(parent, tag, text = "", cls = "") {
   const node = parent.ownerDocument.createElement(tag);
@@ -315,6 +316,7 @@ class TogetherSidebar extends ItemView {
       p.settings.togetherAutoResume = check.checked;
       p.saveSettings();
     });
+    appendFeedback(root, p.manifest.version);
   }
   renderConnection() {
     const root = this.connectionPanel,

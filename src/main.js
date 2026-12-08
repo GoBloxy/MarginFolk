@@ -8,6 +8,7 @@ const { StateStore } = require("./storage.js");
 const { TogetherSidebar, FilePicker, VIEW } = require("./ui.js");
 const { RoomVoice } = require("./voice.js");
 const crypto = require("node:crypto");
+const { feedbackLinks } = require("./feedback.js");
 
 const fail = (error) => {
   console.error("Marginfolk Together:", error?.message);
@@ -71,6 +72,16 @@ class TogetherSettings extends PluginSettingTab {
         name: "Excalidraw drawings",
         desc: "Install and enable Excalidraw on both computers for shared drawings. PDF tools work independently.",
       },
+      ...Object.entries(feedbackLinks(this.plugin.manifest.version)).map(
+        ([kind, item]) => ({
+          name: item.label,
+          desc:
+            kind === "star"
+              ? "Open the project page to leave a GitHub star."
+              : "Open a GitHub form. Review the details and submit it yourself.",
+          action: () => this.plugin.openFeedback(kind).catch(fail),
+        }),
+      ),
     ];
   }
   setControlValue(key, value) {
@@ -85,6 +96,14 @@ module.exports = class PdfInkTogether extends PdfInkBase {
     this.session = null;
     this.showError = fail;
     this.showNotice = (text) => new Notice(text, 6000);
+    for (const [kind, item] of Object.entries(
+      feedbackLinks(this.manifest.version),
+    ))
+      this.addCommand({
+        id: `feedback-${kind}`,
+        name: item.label,
+        callback: () => this.openFeedback(kind).catch(fail),
+      });
     this.localCreates = new Map();
     this.settings.togetherActor ||= crypto.randomUUID();
     this.settings.togetherFriends ||= [];
@@ -210,6 +229,11 @@ module.exports = class PdfInkTogether extends PdfInkBase {
   }
   excalidraw() {
     return this.app.plugins?.plugins?.["obsidian-excalidraw-plugin"];
+  }
+  openFeedback(kind) {
+    const link = feedbackLinks(this.manifest.version)[kind];
+    if (!link) return Promise.reject(new Error("Unknown feedback link."));
+    return require("electron").shell.openExternal(link.href);
   }
   requireExcalidraw() {
     const ex = this.excalidraw();

@@ -169,6 +169,7 @@ export async function makeStudyBoard(page) {
 }
 
 async function capture(page, run, name) {
+  await page.bringToFront();
   for (const notice of await page
     .locator(".notice")
     .filter({ hasText: "compatibility mode" })
@@ -182,6 +183,12 @@ async function capture(page, run, name) {
       );
     }
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
   await page.screenshot({ path: path.join(run, name) });
 }
 async function zoom(page, value) {
@@ -271,6 +278,13 @@ export async function capturePdfExamples(page, run) {
   await page
     .getByRole("button", { name: "Select text (S)", exact: true })
     .click();
+  await page.evaluate(() => {
+    const theme = document.createElement("style");
+    theme.id = "fixture-selection-theme";
+    theme.textContent =
+      ".theme-dark ::selection, .theme-light ::selection { background-color: #007899; color: #007899; }";
+    document.head.appendChild(theme);
+  });
   const text = page
     .locator('.pis-sheet[data-page="1"] .pis-text-layer span')
     .filter({ hasText: "Mark one important idea and write a question." })
@@ -287,7 +301,83 @@ export async function capturePdfExamples(page, run) {
     await page.evaluate(() => getSelection().toString()),
     /Mark one/,
   );
+  const selectionPaint = await text.evaluate((node) => {
+    const style = getComputedStyle(node, "::selection");
+    return { background: style.backgroundColor, color: style.color };
+  });
+  const canvasState = await page.evaluate(() => {
+    const rec = p.session.adapter.view.records[0],
+      canvas = rec.canvas;
+    const pixels = canvas
+      .getContext("2d")
+      .getImageData(0, 0, canvas.width, canvas.height).data;
+    let darkPixels = 0;
+    for (let i = 0; i < pixels.length; i += 16)
+      if (pixels[i] < 220 && pixels[i + 1] < 220 && pixels[i + 2] < 220)
+        darkPixels++;
+    return {
+      darkPixels,
+      width: canvas.width,
+      height: canvas.height,
+      ready: rec.ready,
+      scale: rec.scale,
+      renderScale: rec.renderScale,
+      children: [...rec.paper.querySelectorAll("canvas")].map((c) => ({
+        cls: c.className,
+        w: c.width,
+        h: c.height,
+      })),
+      style: getComputedStyle(canvas).visibility,
+    };
+  });
+  console.log("Selection canvas", JSON.stringify(canvasState));
+  assert.ok(
+    canvasState.width > 100 && canvasState.height > 100,
+    "Selection must preserve the rendered PDF canvas",
+  );
+  assert.ok(
+    canvasState.darkPixels > 100,
+    "The PDF underneath the selection must still contain rendered text",
+  );
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  assert.ok(
+    await page
+      .locator('.pis-root .pit-feedback a[data-feedback="bug"]')
+      .count(),
+  );
+  assert.match(
+    selectionPaint.background,
+    /rgba\(.+, 0\.[0-9]+\)/,
+    "PDF selection must stay translucent under a theme's opaque global selection rule",
+  );
+  assert.equal(
+    selectionPaint.color,
+    "rgba(0, 0, 0, 0)",
+    "The invisible PDF text layer must stay transparent while selected",
+  );
   await capture(page, run, "04-selectable-text.png");
+  for (const mode of ["Dark", "Yellow"]) {
+    await page
+      .getByRole("button", { name: `${mode} reading mode`, exact: true })
+      .click();
+    assert.match(
+      await page.evaluate(() => getSelection().toString()),
+      /Mark one/,
+    );
+    const paint = await text.evaluate(
+      (node) => getComputedStyle(node, "::selection").backgroundColor,
+    );
+    assert.match(paint, /rgba\(.+, 0\.[0-9]+\)/);
+    await capture(page, run, `selection-${mode.toLowerCase()}.png`);
+  }
+  await page.evaluate(() =>
+    document.getElementById("fixture-selection-theme").remove(),
+  );
   await page.evaluate(() => getSelection().removeAllRanges());
 
   await page

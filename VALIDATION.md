@@ -1,9 +1,12 @@
-# Release validation — 2.3.2
+﻿# Release validation — 2.3.3
 
-Recorded 2026-12-07. This describes observed checks, not an independent audit or community-directory approval.
+Recorded 2026-12-08. This describes observed checks, not an independent audit or community-directory approval.
+
+- 2.3.3 verification: 27 unit/network/storage/gesture/link tests pass. The PDF selection regression fails before the fix with an opaque theme selection rule and passes afterward in original, dark, and yellow modes. Native checks verify copied text, transparent text-layer glyphs, translucent selection, and preserved rendered canvas pixels. Foreground screenshots confirm readability.
+- Feedback links and command registration are checked in the native app. Link tests verify fixed HTTPS GitHub destinations and version-only bug-form prefilling. No report is submitted by the test.
 
 - Official Obsidian recommended ESLint configuration: passed with `--max-warnings 0`.
-- Regression suite: 26 tests passed, including real loopback TCP rooms, unavailable-host recovery, overlapping retry prevention, authenticated key exchange, bad keys, replay rejection, duplicate actors, deferred ink/gesture cleanup, bounded queues, PDF integrity, automatic file opening, microphone lifecycle, and vault-adapter persistence/recovery/path validation.
+- Regression suite: 27 tests passed, including real loopback TCP rooms, unavailable-host recovery, overlapping retry prevention, authenticated key exchange, bad keys, replay rejection, duplicate actors, deferred ink/gesture cleanup, bounded queues, PDF integrity, automatic file opening, microphone lifecycle, and vault-adapter persistence/recovery/path validation.
 - Reproduced the reported ink interruption in the native app: a long guest stroke was truncated to three points before the fix. With the fix, real host and guest gestures each retain over 60 points while a remote text edit arrives, and converge on the other peer.
 - Native failure UI: an unavailable TCP port displays a persistent reason and the switch-to-host action returns to the saved local room. Self-invite validation leaves the host room running.
 - Native Windows integration: two isolated vault windows running Obsidian **1.15.1** with Excalidraw **2.29.0**. Verified native Markdown drawing sharing and automatic opening, synchronized edits, WebRTC audio connection and received RTP packets using fake microphones, mute/unmute, leave/rejoin, disconnect cleanup, room reconnection, PDF auto-download/open, text layer, reading mode, shared ink, and invite replacement.

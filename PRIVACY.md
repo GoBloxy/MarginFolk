@@ -4,6 +4,8 @@ Marginfolk has no analytics, advertising, accounts, AI service, transcription, a
 
 PDF reading, ink, notes, exports, and room history are local to the current vault. PDF rendering loads the application-provided PDF.js implementation. Export uses bundled `pdf-lib`.
 
+Help and feedback links open GitHub in your browser only when selected. Bug-report links prefill the public Marginfolk version; you review and submit the issue yourself. No documents, room invitations, chat, error logs, microphone recordings, or device identifiers are attached automatically. GitHub's website has its own privacy policy and requires an account to submit issues or leave stars.
+
 When a room is hosted or joined, devices connect directly using LAN TCP. The host exchanges the selected shared scenes/PDF bytes, annotations, chat, names, actor identifiers, room presence, and voice connection information with room members. WebRTC sends opted-in microphone audio directly between participating devices. There are no configured external STUN/TURN or signaling services. Network addresses are visible to peers. Automatic room reconnection is optional and may create LAN traffic on startup; it never enables the microphone automatically.
 
 Stored data includes settings and saved invitation keys in `data.json`, room chat/snapshots in `together-state`, received documents in `Study Together/Shared`, and PDF annotation sidecars/exported copies. The plugin does not encrypt these files at rest. Backups or sync tools may copy them. Original vault file paths are not sent as room document paths, but shared scene content may include links or references you placed in the drawing.

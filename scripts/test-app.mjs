@@ -226,6 +226,33 @@ try {
     h = host.win,
     g = guest.win;
   await makeStudyBoard(h);
+  assert.equal(
+    await h.evaluate(
+      () => app.commands.commands["marginfolk:feedback-bug"].name,
+    ),
+    "Marginfolk: Report a bug",
+  );
+  const feedback = h.locator(".pit-sidebar-controls .pit-feedback");
+  await feedback.locator("summary").click();
+  assert.match(
+    await feedback
+      .getByRole("link", { name: "Report a bug", exact: true })
+      .getAttribute("href"),
+    /template=bug.yml/,
+  );
+  assert.match(
+    await feedback
+      .getByRole("link", { name: "Suggest a feature", exact: true })
+      .getAttribute("href"),
+    /template=feature.yml/,
+  );
+  assert.equal(
+    await feedback
+      .getByRole("link", { name: "Star on GitHub", exact: true })
+      .getAttribute("href"),
+    "https://github.com/GoBloxy/MarginFolk",
+  );
+  await feedback.locator("summary").click();
   const inviteSection = h
     .locator(".pit-sidebar details")
     .filter({ hasText: "reusable invite" })
@@ -295,6 +322,8 @@ try {
     [guest.win, host.win],
     [host.win, guest.win],
   ]) {
+    await g.bringToFront();
+    await g.evaluate(() => app.workspace.revealLeaf(p.session.adapter.view.leaf));
     await g.evaluate(() => {
       app.workspace.leftSplit.collapse();
       app.workspace.rightSplit.collapse();
