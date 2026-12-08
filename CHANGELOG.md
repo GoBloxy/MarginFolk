@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.3 — readable PDF selection and feedback links
+
+- Keep PDF selection translucent and its invisible text layer transparent when themes set an opaque global selection color. The PDF remains readable in original, dark, and yellow modes.
+- Add bug-report, feature-suggestion, and GitHub-star links to the reader/sidebar, settings, and command palette. Reports are reviewed and submitted by the user; private content is not collected.
+- Document the issue/PR workflow and add a pull-request template.
+
 ## 2.3.2 — continuous shared ink and connection diagnostics
 
 - Preserve an active Excalidraw pen/drag gesture while remote edits and the writer's own echoed patches arrive. Reconcile deferred updates after the complete stroke commits.

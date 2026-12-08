@@ -1,5 +1,7 @@
 # Contributing
 
+Use [bug issues](https://github.com/GoBloxy/MarginFolk/issues/new?template=bug.yml) for reproducible problems and [feature issues](https://github.com/GoBloxy/MarginFolk/issues/new?template=feature.yml) for workflow suggestions. Search existing issues first. Use pull requests for implementation changes, referencing an issue when one exists. Explain the result and relevant validation in the PR template; no separate issue is required for a small, clearly described fix.
+
 Use Node.js 22.13+ and npm. Run:
 
 ```sh

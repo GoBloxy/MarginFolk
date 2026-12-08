@@ -4,6 +4,7 @@ import { el, button, checkbox, TextModal, report } from "./ui.js";
 import { makeAnnotatedPdf } from "./export.js";
 import { SmoothZoom, wheelZoomFactor } from "./zoom.js";
 import { LaserOverlay } from "./laser.js";
+import { appendFeedback } from "../src/feedback.js";
 
 export const VIEW = "pdf-ink-studio-view";
 const MODES = { original: "Original", dark: "Dark", yellow: "Yellow" };
@@ -470,6 +471,7 @@ export class InkView extends FileView {
     ).classList.add("pis-wide");
     this.status = el(doc, "div", "pis-status", "Ready", side);
     this.status.setAttribute("role", "status");
+    appendFeedback(side, this.plugin.manifest.version);
     this.setColor(this.plugin.settings.color, false);
   }
   setMode(mode, save = true) {

@@ -506,11 +506,27 @@
 .pis-root[data-tool="select"] .pis-text-layer {
   pointer-events: auto;
 }
-.pis-text-layer ::selection {
-  background: rgba(133, 108, 248, 0.38);
+.pis-root[data-tool="select"] .pis-text-layer ::selection {
+  background-color: rgba(133, 108, 248, 0.28);
+  color: transparent;
+  text-shadow: none;
 }
-.pis-text-layer br::selection {
+.pis-root[data-tool="select"] .pis-text-layer br::selection {
   background: transparent;
+}
+.pit-feedback {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small);
+}
+.pit-feedback summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.pit-feedback a {
+  display: block;
+  margin-top: 8px;
 }
 .pis-message {
   position: absolute;
